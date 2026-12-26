@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WEB_URL="${WEB_HEALTH_URL:-http://localhost:3000/api/health}"
-API_URL="${API_HEALTH_URL:-http://localhost:4000/health}"
-AGENT_URL="${AGENT_HEALTH_URL:-http://localhost:8000/health}"
+WEB_HEALTH_URL="${WEB_HEALTH_URL:-http://localhost:3000/api/health}"
+API_HEALTH_URL="${API_HEALTH_URL:-http://localhost:4000/api/health}"
+API_V1_HEALTH_URL="${API_V1_HEALTH_URL:-http://localhost:4000/api/v1/health}"
+AGENT_HEALTH_URL="${AGENT_HEALTH_URL:-http://localhost:8000/health}"
+AGENT_STATUS_URL="${AGENT_STATUS_URL:-http://localhost:8000/api/v1/status}"
 
 check_endpoint() {
   local name="$1"
@@ -24,13 +26,15 @@ check_endpoint() {
 }
 
 failures=0
-check_endpoint "Web (Next.js)" "$WEB_URL" || failures=$((failures + 1))
-check_endpoint "API (Express)" "$API_URL" || failures=$((failures + 1))
-check_endpoint "Agent (FastAPI)" "$AGENT_URL" || failures=$((failures + 1))
+check_endpoint "Web Health (Next.js)" "$WEB_HEALTH_URL" || failures=$((failures + 1))
+check_endpoint "API Health (Express)" "$API_HEALTH_URL" || failures=$((failures + 1))
+check_endpoint "API v1 Health (Express)" "$API_V1_HEALTH_URL" || failures=$((failures + 1))
+check_endpoint "Agent Health (FastAPI)" "$AGENT_HEALTH_URL" || failures=$((failures + 1))
+check_endpoint "Agent v1 Status (FastAPI)" "$AGENT_STATUS_URL" || failures=$((failures + 1))
 
 if [[ "$failures" -gt 0 ]]; then
-  echo "$failures health check(s) failed."
+  echo "$failures endpoint check(s) failed."
   exit 1
 fi
 
-echo "All services are healthy."
+echo "All service health and status endpoints are healthy."

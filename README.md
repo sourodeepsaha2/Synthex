@@ -19,6 +19,7 @@ synthex/
 │   └── docker/              # Local Docker Compose for PostgreSQL (pgvector) & Redis
 ├── docs/
 │   ├── ARCHITECTURE.md      # System architecture and service boundaries
+│   ├── DECISIONS.md         # Initial architectural decision records (ADRs)
 │   ├── DEVELOPMENT.md       # Local setup, commands, linting, and troubleshooting
 │   └── ROADMAP.md           # Phased delivery plan
 ├── scripts/
@@ -85,11 +86,12 @@ npm run verify:health
 Or check each endpoint directly:
 
 - Web: `GET http://localhost:3000/api/health`
-- API: `GET http://localhost:4000/health` (and `/api/v1/health`)
-- Agent: `GET http://localhost:8000/health` (and `/api/v1/health`)
+- API: `GET http://localhost:4000/api/health` (and `/api/v1/health`)
+- Agent: `GET http://localhost:8000/health` and `GET http://localhost:8000/api/v1/status`
 
 ## Documentation
 
 - [Architecture Guide](docs/ARCHITECTURE.md)
+- [Architectural Decisions](docs/DECISIONS.md)
 - [Development Guide](docs/DEVELOPMENT.md)
 - [Delivery Roadmap](docs/ROADMAP.md)

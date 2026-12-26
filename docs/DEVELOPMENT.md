@@ -2,12 +2,12 @@
 
 ## Prerequisites
 
-| Tool | Minimum Version | Purpose |
-| --- | --- | --- |
-| Node.js | 20.x (tested on 22.x) | `apps/web`, `apps/api`, `packages/shared` |
-| npm | 10.x | Monorepo workspace management |
-| Python | 3.11+ (3.11 recommended) | `services/agent` |
-| Docker | 24+ (optional for Phase 0) | Local PostgreSQL (`pgvector`) and Redis |
+| Tool    | Minimum Version            | Purpose                                   |
+| ------- | -------------------------- | ----------------------------------------- |
+| Node.js | 20.x (tested on 22.x)      | `apps/web`, `apps/api`, `packages/shared` |
+| npm     | 10.x                       | Monorepo workspace management             |
+| Python  | 3.11+ (3.11 recommended)   | `services/agent`                          |
+| Docker  | 24+ (optional for Phase 0) | Local PostgreSQL (`pgvector`) and Redis   |
 
 ## Initial Setup
 
@@ -32,7 +32,7 @@ python3.11 -m venv .venv
 cd ../..
 ```
 
-*(If you use `uv`, you can alternatively run `uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -e ".[dev]"`.)*
+_(If you use `uv`, you can alternatively run `uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -e ".[dev]"`.)_
 
 ### 3. Configure Environment Variables
 
@@ -68,7 +68,7 @@ npm run dev:api
 cd apps/api && npm run dev
 ```
 
-Health check: `GET http://localhost:4000/health` and `GET http://localhost:4000/api/v1/health`
+Health checks: `GET http://localhost:4000/api/health` and `GET http://localhost:4000/api/v1/health`
 
 ### AI Agent Service (`services/agent`, port `8000`)
 
@@ -78,7 +78,7 @@ npm run dev:agent
 cd services/agent && .venv/bin/uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Health check: `GET http://localhost:8000/health` and `GET http://localhost:8000/api/v1/health`
+Health & status endpoints: `GET http://localhost:8000/health` and `GET http://localhost:8000/api/v1/status`
 
 ## Local Backing Infrastructure (Optional in Phase 0)
 
@@ -99,6 +99,12 @@ docker compose -f infrastructure/docker/docker-compose.yml down
 Run all quality checks from the repository root:
 
 ```bash
+# Formatting check (Prettier + Ruff format)
+npm run format:check
+
+# Auto-format all TypeScript, JSON, Markdown, CSS, and Python files
+npm run format
+
 # TypeScript + Python linting
 npm run lint
 
@@ -108,8 +114,8 @@ npm run typecheck
 # Production builds (shared -> api -> web)
 npm run build
 
-# Python agent unit tests
-npm run test:agent
+# Automated tests (Express API + FastAPI Agent)
+npm run test
 
 # Health check verification (while all 3 services are running)
 npm run verify:health

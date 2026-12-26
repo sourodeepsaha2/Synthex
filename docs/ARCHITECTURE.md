@@ -24,26 +24,31 @@ Synthex separates user interaction, application state management, and autonomous
 ## 2. Service Responsibilities
 
 ### `apps/web` — Frontend Control Plane
+
 - **Stack:** Next.js (App Router), React, TypeScript (strict), Tailwind CSS, shadcn/ui.
-- **Owns:** User interface, task submission flows, execution logs streaming, diff inspection, and human-in-the-loop pull request approval.
+- **Owns:** Responsive application shell (sidebar navigation, top bar, workspace container) covering `Overview`, `Repositories`, `Tasks`, `Agent Activity`, `Pull Requests`, and `Settings`, plus task submission flows, execution log streaming, diff inspection, and human-in-the-loop pull request approval.
 - **Boundary:** Communicates with `apps/api` over versioned HTTP APIs. Never holds GitHub App private keys, LLM API keys, or direct database credentials.
 
 ### `apps/api` — Application Backend & Orchestration Gateway
+
 - **Stack:** Node.js, Express.js, TypeScript (strict), Zod (runtime validation); Prisma ORM + BullMQ in upcoming phases.
-- **Owns:** Authentication/authorization, GitHub App webhooks and PR creation, PostgreSQL persistence (projects, tasks, runs, approval state), and enqueuing long-running engineering jobs onto Redis/BullMQ.
+- **Owns:** Versioned API gateway (`/api/v1`), operational health (`GET /api/health`), request tracing and structured request logging, authentication/authorization, GitHub App webhooks and PR creation, PostgreSQL persistence, and enqueuing long-running engineering jobs onto Redis/BullMQ.
 - **Boundary:** Does not run LLM prompts or untrusted repository test suites in-process; delegates AI workflows to `services/agent`.
 
 ### `services/agent` — Autonomous AI Engineering Service
+
 - **Stack:** Python 3.11+, FastAPI, Pydantic Settings, Uvicorn; LangGraph + OpenAI API + sandboxed execution runners in upcoming phases.
-- **Owns:** Repository indexing/embeddings, task analysis, multi-step planning, patch generation, test execution, iterative failure debugging, and self-review before returning proposed diffs.
-- **Boundary:** Stateless HTTP interface backed by structured task state and sandboxed workspaces. Never merges pull requests autonomously without explicit approval mediated by `apps/api`.
+- **Owns:** Health and capability reporting (`GET /health`, `GET /api/v1/status`), repository indexing/embeddings, task analysis, multi-step planning, patch generation, test execution, iterative failure debugging, and self-review before returning proposed diffs.
+- **Boundary:** Independent HTTP service with centralized exception handling and sandboxed workspaces. Never merges pull requests autonomously without explicit approval mediated by `apps/api`.
 
 ### `packages/shared` — Shared TypeScript Contracts
+
 - **Package:** `@synthex/shared`
 - **Owns:** Shared API response/error types (`HealthResponse`, `ApiErrorResponse`, `API_VERSION`) consumed by both `apps/web` and `apps/api` to prevent contract drift.
 - **Constraint:** Zero runtime dependencies and no framework-specific code.
 
 ### `infrastructure/docker` — Local Backing Services
+
 - Provides `docker-compose.yml` for PostgreSQL 16 with the `pgvector` extension enabled (`pgvector/pgvector:pg16`) and Redis 7 (`redis:7-alpine`).
 - Prepares the local environment for database migrations, vector search, and BullMQ job queues in Phase 1+.
 
