@@ -19,11 +19,18 @@
     "build:shared": "npm run build --workspace=@synthex/shared",
     "build:api": "npm run build --workspace=@synthex/api",
     "build:web": "npm run build --workspace=@synthex/web",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,css,md}\" && cd services/agent && .venv/bin/ruff format .",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,css,md}\" && cd services/agent && .venv/bin/ruff format --check .",
     "lint": "npm run lint:ts && npm run lint:agent",
     "lint:ts": "npm run lint --workspace=@synthex/shared && npm run lint --workspace=@synthex/api && npm run lint --workspace=@synthex/web",
     "lint:agent": "cd services/agent && .venv/bin/ruff check . && .venv/bin/ruff format --check .",
     "typecheck": "npm run typecheck --workspace=@synthex/shared && npm run typecheck --workspace=@synthex/api && npm run typecheck --workspace=@synthex/web",
+    "test": "npm run test:api && npm run test:agent",
+    "test:api": "npm run test --workspace=@synthex/api",
     "test:agent": "cd services/agent && .venv/bin/pytest",
     "verify:health": "bash scripts/check-health.sh"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
   }
 }

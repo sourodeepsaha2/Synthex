@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.next/
+.venv/
+package-lock.json
+*.tsbuildinfo
+next-env.d.ts
+services/agent/
