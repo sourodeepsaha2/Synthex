@@ -10,3 +10,15 @@ export interface HealthResponse {
   timestamp: string;
   uptimeSeconds: number;
 }
+
+export interface AgentCapabilities {
+  llmConfigured: boolean;
+  orchestrationEnabled: boolean;
+  sandboxExecutionEnabled: boolean;
+}
+
+export interface AgentStatusResponse extends HealthResponse {
+  service: "agent";
+  apiVersion: string;
+  capabilities: AgentCapabilities;
+}
