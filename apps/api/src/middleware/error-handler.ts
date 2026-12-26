@@ -4,6 +4,14 @@ import { env } from "../config/env.js";
 import { HttpError } from "../lib/http-error.js";
 import { logger } from "../lib/logger.js";
 
+function isMalformedJsonError(err: unknown): boolean {
+  if (!(err instanceof SyntaxError)) {
+    return false;
+  }
+  const candidate = err as SyntaxError & { status?: number; type?: string };
+  return candidate.status === 400 || candidate.type === "entity.parse.failed";
+}
+
 export function errorHandlerMiddleware(
   err: unknown,
   req: Request,
@@ -14,6 +22,18 @@ export function errorHandlerMiddleware(
     typeof res.locals["requestId"] === "string"
       ? res.locals["requestId"]
       : undefined;
+
+  if (isMalformedJsonError(err)) {
+    const body: ApiErrorResponse = {
+      error: {
+        code: "INVALID_JSON",
+        message: "Request body contains malformed JSON",
+        requestId,
+      },
+    };
+    res.status(400).json(body);
+    return;
+  }
 
   if (err instanceof HttpError) {
     const body: ApiErrorResponse = {

@@ -21,9 +21,9 @@ export function createApp(): express.Express {
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: "1mb" }));
   app.use(requestIdMiddleware);
   app.use(requestLoggerMiddleware);
+  app.use(express.json({ limit: "1mb" }));
 
   app.use("/health", healthRouter);
   app.use("/api/health", healthRouter);

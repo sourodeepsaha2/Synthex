@@ -12,9 +12,27 @@ const server = app.listen(env.API_PORT, env.API_HOST, () => {
   });
 });
 
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+let isShuttingDown = false;
+
 function shutdown(signal: string): void {
+  if (isShuttingDown) {
+    return;
+  }
+  isShuttingDown = true;
+
   logger.info("Shutting down Synthex API server", { signal });
+
+  const forceExitTimer = setTimeout(() => {
+    logger.error("Forced API server shutdown after timeout", {
+      timeoutMs: SHUTDOWN_TIMEOUT_MS,
+    });
+    process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS);
+  forceExitTimer.unref();
+
   server.close((err) => {
+    clearTimeout(forceExitTimer);
     if (err) {
       logger.error("Error while closing HTTP server", { error: err.message });
       process.exit(1);
