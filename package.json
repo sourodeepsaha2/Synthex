@@ -28,6 +28,7 @@
     "test": "npm run test:api && npm run test:agent",
     "test:api": "npm run test --workspace=@synthex/api",
     "test:agent": "cd services/agent && .venv/bin/pytest",
+    "setup:env": "bash scripts/setup-env.sh",
     "verify:health": "bash scripts/check-health.sh"
   },
   "devDependencies": {

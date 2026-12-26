@@ -23,7 +23,8 @@ synthex/
 │   ├── DEVELOPMENT.md       # Local setup, commands, linting, and troubleshooting
 │   └── ROADMAP.md           # Phased delivery plan
 ├── scripts/
-│   └── check-health.sh      # Health verification across all three services
+│   ├── check-health.sh      # Health verification across all three services
+│   └── setup-env.sh         # Non-destructive local .env bootstrap helper
 ├── .env.example             # Consolidated environment variable template
 ├── .gitignore
 ├── package.json             # npm workspaces root configuration
@@ -54,12 +55,10 @@ cd ../..
 
 ### 2. Configure Environment Variables
 
-Copy the relevant `.env.example` files as needed:
+Bootstrap local environment files safely (never overwrites existing `.env` files):
 
 ```bash
-cp apps/web/.env.example apps/web/.env.local
-cp apps/api/.env.example apps/api/.env
-cp services/agent/.env.example services/agent/.env
+npm run setup:env
 ```
 
 ### 3. Start Each Service Independently

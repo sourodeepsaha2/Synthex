@@ -36,15 +36,20 @@ _(If you use `uv`, you can alternatively run `uv venv --python 3.11 .venv && uv 
 
 ### 3. Configure Environment Variables
 
-All services run out-of-the-box in development mode with safe non-secret defaults. To customize ports or hosts, copy the templates:
+All services run out-of-the-box in development mode with safe non-secret defaults. To bootstrap local environment files without overwriting existing configs:
 
 ```bash
-cp apps/web/.env.example apps/web/.env.local
-cp apps/api/.env.example apps/api/.env
-cp services/agent/.env.example services/agent/.env
+npm run setup:env
 ```
 
 Never commit `.env` or `.env.local` files.
+
+## Continuous Integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs automatically on pushes and pull requests to `main`:
+
+- **TypeScript Workspaces (`typescript`)**: `npm ci`, `build:shared`, Prettier format check, ESLint, strict `tsc --noEmit`, production builds, and Express API tests (`node:test`).
+- **Python Agent Service (`python-agent`)**: `pip install -e ".[dev]"`, `ruff check`, `ruff format --check`, and `pytest`.
 
 ## Running Services Independently
 
